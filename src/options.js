@@ -24,6 +24,7 @@ import {
   saveDirectoryHandle,
   clearDirectoryHandle
 } from './lib/directory-storage.js';
+import { SITE_LAYOUTS_KEY } from './lib/site-learning.js';
 
 window.SidaPdfIcons.hydrate(document);
 const { icon: iconSvg } = window.SidaPdfIcons;
@@ -86,7 +87,9 @@ const els = {
   exportButton: document.getElementById('export-button'),
   importButton: document.getElementById('import-button'),
   importFile: document.getElementById('import-file'),
-  resetAll: document.getElementById('reset-all')
+  resetAll: document.getElementById('reset-all'),
+  learnedSites: document.getElementById('learned-sites'),
+  resetLearnedSites: document.getElementById('reset-learned-sites')
 };
 
 els.appVersion.textContent = `v${chrome.runtime.getManifest().version}`;
@@ -140,12 +143,28 @@ function syncScripts() {
   chrome.runtime.sendMessage({ type: 'SYNC_CONTENT_SCRIPTS' }).catch(() => {});
 }
 
+async function renderSiteLearning() {
+  let count = 0;
+  try {
+    const stored = await chrome.storage.local.get(SITE_LAYOUTS_KEY);
+    const profiles = stored?.[SITE_LAYOUTS_KEY];
+    count = profiles && typeof profiles === 'object' && !Array.isArray(profiles)
+      ? Object.keys(profiles).length
+      : 0;
+  } catch {
+    count = 0;
+  }
+  els.learnedSites.textContent = t(state.lang, 'options.learning.count', { count });
+  els.resetLearnedSites.disabled = count === 0;
+}
+
 async function reload() {
   state.settings = await getSettings();
   state.lang = resolveLang(state.settings.language, chrome.i18n.getUILanguage());
   applyLanguage();
   await refreshAccess();
   renderAll();
+  await renderSiteLearning();
   void runDiagnostics();
 }
 
@@ -912,17 +931,33 @@ els.importFile.addEventListener('change', async () => {
   }
 });
 
+els.resetLearnedSites.addEventListener('click', async () => {
+  if (els.resetLearnedSites.disabled) return;
+  if (!window.confirm(t(state.lang, 'options.learning.resetConfirm'))) return;
+  await chrome.storage.local.remove(SITE_LAYOUTS_KEY);
+  await renderSiteLearning();
+  showBanner('ok', t(state.lang, 'options.learning.resetDone'));
+});
+
 els.resetAll.addEventListener('click', async () => {
   if (!window.confirm(t(state.lang, 'options.general.resetConfirm'))) return;
   await clearDirectoryHandle();
+  await chrome.storage.local.remove(SITE_LAYOUTS_KEY);
   await saveSettings(structuredClone(DEFAULT_SETTINGS));
   state.settings = await getSettings();
   state.lang = resolveLang(state.settings.language, chrome.i18n.getUILanguage());
   applyLanguage();
   await refreshAccess();
   renderAll();
+  await renderSiteLearning();
   syncScripts();
   showBanner('ok', t(state.lang, 'options.general.resetDone'));
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && Object.hasOwn(changes, SITE_LAYOUTS_KEY)) {
+    void renderSiteLearning();
+  }
 });
 
 onSettingsChanged((settings) => {
@@ -944,6 +979,7 @@ window.addEventListener('focus', () => {
     await refreshAccess();
     renderSites();
     await renderShortcut();
+    await renderSiteLearning();
   })();
 });
 

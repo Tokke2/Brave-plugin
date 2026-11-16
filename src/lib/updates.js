@@ -31,6 +31,7 @@ export const TRACKED_FILES = [
   'src/lib/pdf-analysis.js',
   'src/lib/settings.js',
   'src/lib/sites.js',
+  'src/lib/site-learning.js',
   'src/lib/theme.js',
   'src/lib/updates.js',
   'src/offscreen.html',
@@ -58,6 +59,7 @@ export const TRACKED_FILES = [
   'tests/pdf-analysis.test.js',
   'tests/settings.test.js',
   'tests/sites.test.js',
+  'tests/site-learning.test.js',
   'tests/updates.test.js'
 ];
 

@@ -22,6 +22,12 @@ import {
   DARK_PRINT_CSS
 } from './lib/print.js';
 import { resolveLang, t } from './lib/i18n.js';
+import {
+  SITE_LAYOUTS_KEY,
+  siteLearningKey,
+  preferredLayoutSelector,
+  recordLayoutObservation
+} from './lib/site-learning.js';
 
 const CONTENT_SCRIPT_ID = 'site-pdf-button';
 const CONTENT_FILES = ['src/lib/icons.js', 'src/content.js'];
@@ -522,8 +528,45 @@ function mapError(error, stage) {
   return new PdfError(stage, message);
 }
 
+async function getSiteLayoutLearning(url) {
+  const host = siteLearningKey(url);
+  if (!host) return { host: '', selector: '' };
+  try {
+    const stored = await chrome.storage.local.get(SITE_LAYOUTS_KEY);
+    const profile = stored?.[SITE_LAYOUTS_KEY]?.[host];
+    return { host, selector: preferredLayoutSelector(profile) };
+  } catch {
+    return { host, selector: '' };
+  }
+}
+
+async function persistSiteLayoutObservation(host, observation) {
+  if (!host || !observation) return;
+  try {
+    const stored = await chrome.storage.local.get(SITE_LAYOUTS_KEY);
+    const profiles = recordLayoutObservation(stored?.[SITE_LAYOUTS_KEY], host, observation);
+    await chrome.storage.local.set({ [SITE_LAYOUTS_KEY]: profiles });
+  } catch {
+    /* Learning is best-effort and must never block a PDF save. */
+  }
+}
+
+async function probePageLayout(target, learnedSelector) {
+  try {
+    const result = await sendCommand(target, 'Runtime.evaluate', {
+      expression: `(${articleExtractor.toString()})(${JSON.stringify(learnedSelector)}, false)`,
+      returnByValue: true
+    });
+    return result?.result?.value?.learning || null;
+  } catch {
+    return null;
+  }
+}
+
 async function printTabToPdf(tabId, settings, tab = {}, { forceBackground = false, pageRanges = '' } = {}) {
   const target = { tabId };
+  const layoutLearning = await getSiteLayoutLearning(tab.url);
+  let layoutObservation = null;
   let cleanupDark = null;
   let cleanupEnhancements = null;
   let cleanupToc = null;
@@ -540,6 +583,9 @@ async function printTabToPdf(tabId, settings, tab = {}, { forceBackground = fals
   try {
     await chrome.debugger.sendCommand(target, 'Page.enable');
     await waitForPageReady(target, settings.pdf.waitMs, settings.pdf.scrollToLoad);
+    if (layoutLearning.host) {
+      layoutObservation = await probePageLayout(target, layoutLearning.selector);
+    }
 
     if (settings.pdf.darkMode) cleanupDark = await applyDarkPrint(target);
     cleanupEnhancements = await applyPrintEnhancements(target, settings);
@@ -605,6 +651,9 @@ async function printTabToPdf(tabId, settings, tab = {}, { forceBackground = fals
     if (!result || typeof result.data !== 'string' || !result.data) {
       throw new PdfError('print', 'Tomt svar från Page.printToPDF');
     }
+    if (layoutLearning.host && layoutObservation) {
+      await persistSiteLayoutObservation(layoutLearning.host, layoutObservation);
+    }
     return result.data;
   } catch (error) {
     throw mapError(error, 'print');
@@ -631,7 +680,7 @@ const PREVIEW_PAGE = 'src/preview.html';
  * Hämtar huvudinnehållet från sidan. Funktionen serialiseras och körs i
  * fliken, så den får inte använda något utanför sin egen kropp.
  */
-function articleExtractor() {
+function articleExtractor(learnedSelector = '', includeHtml = true) {
   const absolute = (value) => {
     try {
       return new URL(value, location.href).href;
@@ -700,22 +749,62 @@ function articleExtractor() {
 
   let candidates = Array.from(document.querySelectorAll(selectors.join(',')));
   if (!candidates.length) candidates = Array.from(document.querySelectorAll('div, section'));
+  if (learnedSelector) {
+    try {
+      candidates.push(...document.querySelectorAll(learnedSelector));
+    } catch {
+      /* Ignore a stale or invalid learned selector and keep the normal heuristics. */
+    }
+  }
+  candidates = [...new Set(candidates)].slice(0, 500);
+
+  const stableSelector = (element) => {
+    const id = String(element.id || '');
+    if (/^[A-Za-z_][\w-]{0,48}$/.test(id) && !/(?:[a-f0-9]{8,}|\d{5,})/i.test(id)) return `#${id}`;
+    const tag = element.tagName.toLowerCase();
+    if (tag === 'article' || tag === 'main') return tag;
+    const classes = [...element.classList]
+      .filter((name) => /^[A-Za-z_-][\w-]{0,35}$/.test(name))
+      .filter((name) => !/(?:^|[-_])(?:css|sc|jsx|jss|ng|react|vue)[-_]?[a-z0-9]{4,}/i.test(name))
+      .filter((name) => !/[a-f0-9]{8,}|\d{5,}/i.test(name))
+      .slice(0, 2);
+    return classes.length ? `${tag}.${classes.join('.')}` : '';
+  };
 
   let best = null;
   let bestScore = 0;
-  for (const candidate of candidates.slice(0, 400)) {
+  let bestQuality = 0;
+  for (const candidate of candidates) {
     const length = textLength(candidate);
     if (length < 300) continue;
-    const weight = candidate.tagName === 'ARTICLE' ? 1.3 : 1;
-    const score = length * (1 - Math.min(0.9, linkDensity(candidate))) * weight;
+    const density = linkDensity(candidate);
+    const paragraphs = Math.min(1, candidate.querySelectorAll('p').length / 5);
+    const semantic = /^(ARTICLE|MAIN)$/.test(candidate.tagName) || candidate.getAttribute('role') === 'main';
+    const learned = Boolean(learnedSelector) && candidate.matches?.(learnedSelector);
+    const weight = (candidate.tagName === 'ARTICLE' ? 1.3 : semantic ? 1.12 : 1) * (learned ? 1.12 : 1);
+    const score = length * (1 - Math.min(0.9, density)) * weight * (1 + paragraphs * 0.25);
+    const quality = Math.min(1, Math.max(0,
+      Math.min(1, length / 1200) * 0.45 +
+      (1 - Math.min(1, density)) * 0.35 +
+      paragraphs * 0.2 +
+      (semantic ? 0.05 : 0)
+    ));
     if (score > bestScore) {
       bestScore = score;
+      bestQuality = quality;
       best = candidate;
     }
   }
 
   if (!best) best = document.body;
   if (!best) return null;
+  const learning = {
+    selector: best === document.body ? '' : stableSelector(best),
+    quality: bestQuality,
+    textLength: textLength(best),
+    linkDensity: linkDensity(best)
+  };
+  if (!includeHtml) return { learning };
 
   const container = document.createElement('div');
   container.appendChild(best.cloneNode(true));
@@ -729,13 +818,15 @@ function articleExtractor() {
     title,
     url: location.href,
     html: container.innerHTML,
-    words: textLength(container)
+    words: textLength(container),
+    learning
   };
 }
 
 /** Kör artikellägets extrahering i fliken och kopplar loss debuggern. */
-async function extractArticle(tabId, waitMs, scrollToLoad = false) {
+async function extractArticle(tabId, waitMs, scrollToLoad = false, pageUrl = '') {
   const target = { tabId };
+  const layoutLearning = await getSiteLayoutLearning(pageUrl);
   try {
     await chrome.debugger.attach(target, '1.3');
   } catch (error) {
@@ -746,7 +837,7 @@ async function extractArticle(tabId, waitMs, scrollToLoad = false) {
     await chrome.debugger.sendCommand(target, 'Page.enable');
     await waitForPageReady(target, Math.min(Number(waitMs) || 0, 1200), scrollToLoad);
     const result = await chrome.debugger.sendCommand(target, 'Runtime.evaluate', {
-      expression: `(${articleExtractor.toString()})()`,
+      expression: `(${articleExtractor.toString()})(${JSON.stringify(layoutLearning.selector)}, true)`,
       awaitPromise: true,
       returnByValue: true
     });
@@ -758,7 +849,7 @@ async function extractArticle(tabId, waitMs, scrollToLoad = false) {
 
 async function openContentPreview(tab) {
   const settings = await getSettings();
-  const article = await extractArticle(tab.id, settings.pdf.waitMs, settings.pdf.scrollToLoad);
+  const article = await extractArticle(tab.id, settings.pdf.waitMs, settings.pdf.scrollToLoad, tab.url);
   if (!article?.html || article.html.length > 1_000_000) return { ok: false, error: 'preview' };
   const token = globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const key = `${PREVIEW_PREFIX}${token}`;
@@ -850,13 +941,17 @@ async function printReaderContentPdf(tab, settings, article, { pageRanges = '' }
 async function printReaderPdf(tab, settings, options = {}) {
   let article = null;
   try {
-    article = await extractArticle(tab.id, settings.pdf.waitMs, settings.pdf.scrollToLoad);
+    article = await extractArticle(tab.id, settings.pdf.waitMs, settings.pdf.scrollToLoad, tab.url);
   } catch (error) {
     console.warn('Artikelläget kunde inte läsa sidan', error);
     return null;
   }
   if (!article || !article.html || (article.words || 0) < 300) return null;
-  return printReaderContentPdf(tab, settings, article, options);
+  const base64 = await printReaderContentPdf(tab, settings, article, options);
+  if (base64 && article.learning) {
+    await persistSiteLayoutObservation(siteLearningKey(tab.url), article.learning);
+  }
+  return base64;
 }
 
 const OFFSCREEN_URL = 'src/offscreen.html';

@@ -35,6 +35,7 @@ Tillägget är OS-oberoende och avsett för Windows, macOS och Linux i Chromium-
 - A4 med stående sidor och egna liggande sidor för breda tabeller; långa sidor fortsätter över flera ark.
 - PDF-bokmärken, valbar innehållsförteckning från rubriker och förbättrade sidbrytningar.
 - Valbar lokal analys tar bort nästan tomma PDF-sidor.
+- Självlärande sajtlayout: vid lyckad PDF-skapning bedöms sidans innehåll lokalt. Efter upprepade stabila träffar återanvänds en enkel CSS-väljare i artikelläget; vid osäkerhet används de vanliga heuristikerna.
 - Valbart artikelläge, mörk utskrift, vattenstämpel och optimering av stora bilder.
 - PDF-profiler per webbplats, val för filnamnskrockar och diagnostik av sparstödet.
 - Välj en sparmapp i inställningarna för att använda den som startmapp. Dialogen minns även senast valda mapp; stäng av dialogen om du vill spara direkt i den inställda mappen. Inga undermappar skapas.
@@ -46,7 +47,7 @@ Tillägget är OS-oberoende och avsett för Windows, macOS och Linux i Chromium-
 
 ### Integritet och uppdateringar
 
-Utskrift och inställningar hanteras lokalt. Tillägget begär webbplatsåtkomst när det behövs för sidknappen eller innehållsväljaren. Uppdatera manuellt genom att söka efter GitHub-uppdateringar i tillägget, hämta release-ZIP-filen och läsa in de uppdaterade filerna från samma mapp.
+Utskrift, inställningar och inlärda sajtlayoutar hanteras lokalt. Inlärningen sparar bara värdnamn, stabila CSS-väljare och kvalitetsmått – aldrig sidtext eller fullständiga URL:er – och skickar inget till en AI-tjänst eller server. **Återställ allt** raderar även de inlärda layouterna. Tillägget begär webbplatsåtkomst när det behövs för sidknappen eller innehållsväljaren. Uppdatera manuellt genom att söka efter GitHub-uppdateringar i tillägget, hämta release-ZIP-filen och läsa in de uppdaterade filerna från samma mapp.
 
 ---
 
@@ -79,6 +80,7 @@ The extension is OS-independent and intended for Windows, macOS, and Linux in Ch
 - A4 portrait pages with separate landscape pages for wide tables; long pages continue across multiple sheets.
 - PDF bookmarks, an optional table of contents from headings, and improved page breaks.
 - Optional local analysis removes nearly empty PDF pages.
+- Self-learning site layouts: after a successful PDF generation, the extension scores page structure locally. Repeated stable matches build a simple CSS selector for article mode; uncertain pages keep using the normal heuristics.
 - Optional article mode, dark printing, watermark, and large-image optimization.
 - Per-site PDF profiles, filename-collision choices, and save-support diagnostics.
 - Choose a folder in Settings to use it as the starting folder. The dialog also remembers the most recently selected folder; turn the dialog off to save directly in the configured folder. No subfolders are created.
@@ -90,4 +92,4 @@ The extension is OS-independent and intended for Windows, macOS, and Linux in Ch
 
 ### Privacy and updates
 
-Printing and settings are handled locally. The extension requests website access when needed for the on-page button or content picker. To update manually, check for GitHub updates in the extension, download the release ZIP, and reload the updated files from the same folder.
+Printing, settings, and learned site layouts stay local. Learning stores only hostnames, stable CSS selectors, and quality scores—never page text or full URLs—and sends nothing to an AI service or server. **Reset all** also erases learned layouts. The extension requests website access when needed for the on-page button or content picker. To update manually, check for GitHub updates in the extension, download the release ZIP, and reload the updated files from the same folder.

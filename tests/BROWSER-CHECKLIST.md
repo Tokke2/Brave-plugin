@@ -22,6 +22,13 @@ Kör checklistan separat i aktuell Brave- och Chrome-version på Windows, macOS 
 10. Stäng av frågan-var-ska-sparas och kontrollera att direkt sparning till den valda mappen inte skapar undermappar.
 11. Testa både **Behåll båda med numrering** och **Ersätt befintlig fil** vid direktsparning eller reservnedladdning. När filväljaren används kontrollerar du webbläsarens egen överskrivningsfråga.
 
+## Självlärande sajtlayoutar
+
+- Spara flera artikelsidor från samma webbplats. I inställningarna ska antalet inlärda webbplatser uppdateras efter att PDF har skapats.
+- Kontrollera att profilen återanvänder en stabil artikelselektor när artikelläget eller innehållsförhandsvisningen används; sidor med annan struktur ska falla tillbaka till vanliga heuristiker.
+- Kontrollera att inställningen **Radera inlärning** tar bort profilerna och att **Återställ allt** också rensar dem.
+- Verifiera lokalt att lagringen bara innehåller värdnamn, CSS-väljare och kvalitetsmått – inte sidtext eller fullständiga URL:er.
+
 ## PDF-profiler, status och tangentbord
 
 12. Ställ in olika profiler på två webbplatser och kontrollera att exempelvis artikelläge eller mörk utskrift bara används på den valda webbplatsen.
