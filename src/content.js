@@ -37,6 +37,7 @@
   let toastTimer = null;
   let busy = false;
   let lastHref = location.href;
+  let urlWatchTimer = null;
 
   const CSS = `
     :host { all: initial; }
@@ -117,7 +118,7 @@
 
     @media (prefers-reduced-motion: reduce) {
       button.save, .toast { transition: none; }
-      .spinner { animation-duration: 2s; }
+      .spinner { animation: none; }
     }
   `;
 
@@ -287,6 +288,7 @@ ${FILE_ICON}
   }
 
   async function refresh() {
+    lastHref = location.href;
     try {
       const response = await chrome.runtime.sendMessage({ type: 'PAGE_CONTEXT', url: location.href });
       context = response?.context || null;
@@ -306,16 +308,31 @@ ${FILE_ICON}
     if (area === 'local' && changes.settings) void refresh();
   });
 
-  // SPA:er byter adress utan omladdning – håll koll på URL:en.
-  setInterval(() => {
-    if (location.href === lastHref) return;
-    lastHref = location.href;
-    void refresh();
-  }, 1200);
+  // SPA:er byter adress utan omladdning. Pausa URL-kontrollen i dolda flikar
+  // så att innehållsskriptet inte arbetar när sidan inte kan användas.
+  const startUrlWatch = () => {
+    if (urlWatchTimer !== null || document.visibilityState === 'hidden') return;
+    urlWatchTimer = setInterval(() => {
+      if (location.href === lastHref) return;
+      void refresh();
+    }, 1500);
+  };
+
+  const stopUrlWatch = () => {
+    if (urlWatchTimer === null) return;
+    clearInterval(urlWatchTimer);
+    urlWatchTimer = null;
+  };
 
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void refresh();
+    if (document.visibilityState === 'visible') {
+      startUrlWatch();
+      void refresh();
+    } else {
+      stopUrlWatch();
+    }
   });
 
+  startUrlWatch();
   void refresh();
 })();

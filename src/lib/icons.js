@@ -41,7 +41,7 @@
     const safeSize = Number.isFinite(Number(size)) ? Math.max(10, Math.min(48, Number(size))) : 16;
     const body = shapes[name] || shapes.file;
     const cls = className ? ` class="${String(className).replace(/[^a-zA-Z0-9 _-]/g, '')}"` : '';
-    return `<svg${cls} width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+    return `<svg${cls} width="${safeSize}" height="${safeSize}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" shape-rendering="geometricPrecision" aria-hidden="true" focusable="false">${body}</svg>`;
   }
 
   function hydrate(root = document) {

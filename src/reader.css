@@ -35,7 +35,8 @@ body {
   font-size: 17px;
   line-height: 1.66;
   font-family: var(--font-reader);
-  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+  font-kerning: normal;
 }
 
 .article {
@@ -164,7 +165,10 @@ h1 {
 }
 
 .article-body table {
+  display: block;
   width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
   border-collapse: collapse;
   font-size: 0.9em;
 }

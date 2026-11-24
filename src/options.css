@@ -16,10 +16,13 @@ body.options {
 }
 
 .page-header .app-icon {
+  display: block;
   width: 44px;
   height: 44px;
   border-radius: 12px;
   flex: none;
+  object-fit: contain;
+  image-rendering: auto;
   box-shadow: var(--shadow);
 }
 
