@@ -35,7 +35,6 @@ body {
   font-size: 17px;
   line-height: 1.66;
   font-family: var(--font-reader);
-  -webkit-font-smoothing: antialiased;
 }
 
 .article {
@@ -201,4 +200,14 @@ h1 {
     color: var(--ink);
     text-decoration: none;
   }
+}
+
+@media screen {
+  .article { padding: 16px clamp(12px, 4vw, 28px) 32px; }
+  .article-body table { display: block; overflow-x: auto; }
+  .article-body img { object-fit: contain; }
+}
+@media print {
+  .article-body img, .article-body svg { max-width: 100%; height: auto; }
+  .article-body pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }

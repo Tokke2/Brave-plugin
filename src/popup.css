@@ -266,3 +266,8 @@ kbd {
     animation-duration: 2s;
   }
 }
+
+/* Skala inom tillgänglig webbläsaryta utan att låsa zoom eller klippa innehåll. */
+body.popup { max-width: 100vw; overflow-wrap: anywhere; }
+.popup-footer, .banner-actions { flex-wrap: wrap; }
+@media (max-width: 300px) { body.popup { padding: 10px; } }

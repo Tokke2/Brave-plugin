@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme-init.js"></script>
+    <title>Scenkoll – Inställningar</title>
+    <link rel="stylesheet" href="ui.css" />
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body class="options">
+    <div class="page">
+      <header class="page-header">
+        <img class="app-icon" src="../icons/icon128.png" width="44" height="44" alt="" />
+        <div class="header-titles">
+          <h1 data-i18n="options.title">Inställningar</h1>
+          <p class="muted" data-i18n="options.subtitle">
+            Så hittar tillägget filmer och vilka källor det använder.
+          </p>
+        </div>
+        <span id="save-flash" class="save-flash" data-i18n="options.saved" hidden>Sparat</span>
+      </header>
+
+      <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+      <section class="card" aria-labelledby="tmdb-title">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2" stroke="currentColor" stroke-width="1.7" />
+                <path d="M7 5v14M17 5v14M3 9h4M3 15h4M17 9h4M17 15h4" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+            </span>
+            <h2 id="tmdb-title" data-i18n="options.tmdb.title">Filmdatabas (TMDb)</h2>
+          </div>
+        </div>
+        <p class="card-desc" data-i18n="options.tmdb.desc"></p>
+
+        <div class="field field-column">
+          <label class="field-label" for="tmdb-key" data-i18n="options.tmdb.key">API-nyckel (valfri)</label>
+          <input id="tmdb-key" class="input" type="password" autocomplete="off" spellcheck="false" placeholder="…" />
+          <span class="field-note" data-i18n="options.tmdb.keyHint"></span>
+        </div>
+        <div class="card-actions">
+          <button id="tmdb-help" class="btn btn-secondary btn-sm" type="button">TMDb → API</button>
+          <button id="test-key" class="btn btn-secondary btn-sm" type="button" data-i18n="options.tmdb.test">Testa nyckeln</button>
+          <span id="tmdb-feedback" class="inline-note" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="wiki-title">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M4 5.5h6.2c1.5 0 1.8 1 3.6 1H20v12H4V5.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+                <path d="M8 9.5h8M8 13h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+            </span>
+            <h2 id="wiki-title" data-i18n="options.wiki.title">Wikipedia</h2>
+          </div>
+        </div>
+        <div class="field">
+          <div class="field-text">
+            <label class="field-label" for="wiki-lang" data-i18n="options.wiki.lang">Språk för uppslag</label>
+          </div>
+          <select id="wiki-lang" class="select select-sm">
+            <option value="sv" data-i18n="options.wiki.sv">Svenska</option>
+            <option value="en" data-i18n="options.wiki.en">Engelska</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="lookup-title">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="10.5" cy="10.5" r="6.5" stroke="currentColor" stroke-width="1.7" />
+                <path d="m15.5 15.5 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </span>
+            <h2 id="lookup-title" data-i18n="options.lookup.title">Uppslag</h2>
+          </div>
+        </div>
+        <p class="card-desc" data-i18n="options.lookup.desc"></p>
+
+        <div class="field">
+          <div class="field-text">
+            <label class="field-label" for="max-comments" data-i18n="options.lookup.maxComments">Antal kommentarer</label>
+            <span class="field-note" data-i18n="options.lookup.maxCommentsHint"></span>
+          </div>
+          <input id="max-comments" class="input input-sm" type="number" min="5" max="100" step="1" />
+        </div>
+
+        <div class="field">
+          <div class="field-text">
+            <span class="field-label" data-i18n="options.lookup.auto">Sök automatiskt när panelen öppnas</span>
+            <span class="field-note" data-i18n="options.lookup.autoHint"></span>
+          </div>
+          <label class="switch">
+            <input id="auto-lookup" type="checkbox" />
+            <span class="track"></span>
+            <span class="sr-only" data-i18n="options.lookup.auto"></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="field-text">
+            <span class="field-label" data-i18n="options.lookup.verify">Bekräfta gissningar mot filmdatabas</span>
+            <span class="field-note" data-i18n="options.lookup.verifyHint"></span>
+          </div>
+          <label class="switch">
+            <input id="verify" type="checkbox" />
+            <span class="track"></span>
+            <span class="sr-only" data-i18n="options.lookup.verify"></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="field-text">
+            <span class="field-label" data-i18n="options.lookup.searchTv">Sök även i TV-serier</span>
+            <span class="field-note" data-i18n="options.lookup.searchTvHint"></span>
+          </div>
+          <label class="switch">
+            <input id="search-tv" type="checkbox" />
+            <span class="track"></span>
+            <span class="sr-only" data-i18n="options.lookup.searchTv"></span>
+          </label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="general-title">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7" />
+                <path d="M12 7.5v5.5M12 16.5h.01" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+              </svg>
+            </span>
+            <h2 id="general-title" data-i18n="options.general.title">Allmänt</h2>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-text">
+            <label class="field-label" for="language" data-i18n="options.general.language">Språk</label>
+          </div>
+          <select id="language" class="select select-sm">
+            <option value="auto" data-i18n="options.general.languageAuto">Automatiskt (följer webbläsaren)</option>
+            <option value="sv" data-i18n="options.general.languageSv">Svenska</option>
+            <option value="en" data-i18n="options.general.languageEn">English</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <div class="field-text">
+            <label class="field-label" for="theme" data-i18n="options.general.theme">Tema</label>
+          </div>
+          <select id="theme" class="select select-sm">
+            <option value="auto" data-i18n="options.general.themeAuto">Automatiskt (följer systemet)</option>
+            <option value="light" data-i18n="options.general.themeLight">Ljust</option>
+            <option value="dark" data-i18n="options.general.themeDark">Mörkt</option>
+          </select>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="data-title">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.7" />
+                <path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6" stroke="currentColor" stroke-width="1.7" />
+              </svg>
+            </span>
+            <h2 id="data-title" data-i18n="options.data.title">Historik</h2>
+          </div>
+          <span id="history-count" class="pill">–</span>
+        </div>
+        <p class="card-desc" data-i18n="options.data.desc"></p>
+        <div class="card-actions">
+          <button id="clear-history" class="btn btn-secondary btn-sm" type="button" data-i18n="options.data.clear">Rensa historik</button>
+          <button id="reset" class="btn btn-ghost btn-sm" type="button" data-i18n="options.reset">Återställ</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="learning-title">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3.5 13.7 9l5.5 1.7-5.5 1.7L12 18l-1.7-5.6L4.8 10.7 10.3 9 12 3.5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
+                <path d="M18.5 16.5l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <h2 id="learning-title" data-i18n="options.learning.title">Självlärande</h2>
+          </div>
+          <span id="learning-count" class="pill">–</span>
+        </div>
+        <p class="card-desc" data-i18n="options.learning.desc"></p>
+
+        <div class="field">
+          <div class="field-text">
+            <span class="field-label" data-i18n="options.learning.enable">Använd inlärning</span>
+            <span class="field-note" data-i18n="options.learning.enableHint"></span>
+          </div>
+          <label class="switch">
+            <input id="learning" type="checkbox" />
+            <span class="track"></span>
+            <span class="sr-only" data-i18n="options.learning.enable"></span>
+          </label>
+        </div>
+
+        <div class="field">
+          <div class="field-text">
+            <span class="field-label" data-i18n="options.community.enable">Gemensam kunskap från GitHub</span>
+            <span class="field-note" data-i18n="options.community.hint"></span>
+          </div>
+          <label class="switch"><input id="community-learning" type="checkbox" /><span class="track"></span><span class="sr-only" data-i18n="options.community.enable"></span></label>
+        </div>
+        <p class="field-note" data-i18n="options.community.submitHint"></p>
+        <a class="link" href="https://github.com/Tokke2/Brave-plugin/issues/new?template=scenkoll-kunskap.yml" target="_blank" rel="noopener" data-i18n="options.community.submit">Föreslå en titel på GitHub</a>
+        <p id="learning-stats" class="field-note" aria-live="polite"></p>
+        <p class="field-note" data-i18n="options.learning.share"></p>
+        <div class="card-actions">
+          <button id="learning-export" class="btn btn-secondary btn-sm" type="button" data-i18n="options.learning.export">Exportera kunskap</button>
+          <button id="learning-import" class="btn btn-secondary btn-sm" type="button" data-i18n="options.learning.import">Importera kunskap</button>
+          <button id="learning-clear" class="btn btn-ghost btn-sm" type="button" data-i18n="options.learning.clear">Rensa inlärning</button>
+          <input id="learning-file" type="file" accept="application/json,.json" hidden />
+        </div>
+      </section>
+
+      <!-- STOD:KORT:START -->
+      <section class="card" aria-labelledby="support-title">
+        <div class="card-head">
+          <div class="card-title">
+            <span class="card-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 20s-7-4.5-7-9.5A3.8 3.8 0 0 1 12 7.8 3.8 3.8 0 0 1 19 10.5C19 15.5 12 20 12 20Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" />
+              </svg>
+            </span>
+            <h2 id="support-title" data-i18n="support.title">Stöd projektet</h2>
+          </div>
+        </div>
+        <p class="card-desc" data-i18n="support.desc"></p>
+        <div class="card-actions">
+          <button id="support-paypal" class="btn btn-secondary btn-sm" type="button" data-i18n="support.paypal">Donera via PayPal</button>
+          <button id="support-kofi" class="btn btn-secondary btn-sm" type="button" data-i18n="support.kofi">Bjud på en kaffe via Ko-fi</button>
+          <button id="support-more" class="btn btn-ghost btn-sm" type="button" data-i18n="support.more">Läs mer om stöd</button>
+        </div>
+        <p class="field-note" data-i18n="support.note"></p>
+      </section>
+      <!-- STOD:KORT:END -->
+
+      <div class="card-actions">
+        <button id="save" class="btn btn-primary" type="button" data-i18n="options.save">Spara</button>
+      </div>
+
+      <footer class="page-footer">
+        <span class="muted" data-i18n="options.footer">
+          Inga videos skickas någonstans. Endast texten på sidan och eventuellt en sökning mot TMDb/Wikipedia används.
+        </span>
+        <a
+          class="link"
+          href="https://github.com/Tokke2/Brave-plugin/blob/main/STOD.md"
+          target="_blank"
+          rel="noopener"
+          data-i18n="support.link"
+        >♥ Stöd</a>
+      </footer>
+    </div>
+
+    <script type="module" src="options.js"></script>
+  </body>
+</html>

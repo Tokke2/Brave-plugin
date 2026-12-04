@@ -4,6 +4,14 @@ Webbläsartillägg för **Chrome** och **Brave** som sparar sidor från de webbp
 
 Inget skickas till någon server: PDF:en skapas lokalt av webbläsarens egen utskriftsmotor.
 
+> **Fler tillägg i repot:** [`scenkoll/`](scenkoll/README.md) (**Scenkoll**) är ett
+> fristående tillägg som listar ut vilken **film eller TV-serie** ett YouTube
+> Shorts-, TikTok- eller Reels-klipp kommer från – och som lär sig av dina svar.
+> Det installeras separat och påverkar inte Sida till PDF.
+>
+> **Stöd och releaser:** [STOD.md](STOD.md) · [RELEASES.md](RELEASES.md) ·
+> [♥ Stöd projektet](STOD.md#donera)
+
 ---
 
 ## Funktioner
@@ -180,16 +188,25 @@ browser-extension/
 │       ├── i18n.js         # svenska/engelska
 │       └── settings.js     # storage + standardvärden
 ├── tests/                  # node:test
+├── scenkoll/               # fristående tillägg: Scenkoll
+├── templates/              # delade Stöd-mallar
+├── scripts/                # sync-support.mjs
+├── STOD.md                 # stöd, donationer och hjälp
+├── RELEASES.md             # releaser och namnkonvention
 └── package.json
 ```
 
 ```bash
-cd browser-extension
-npm test        # 40 tester för mönster, filnamn, utskrift, tema och översättningar
-npm run check   # syntaxkontroll av alla skript
+cd Brave-plugin        # repots rot
+npm test               # node:test för båda tilläggen
+npm run test:scenkoll  # bara testerna för Scenkoll
+npm run check          # syntaxkontroll av alla skript
+npm run support:sync   # synka Stöd-avsnittet till alla tillägg
 ```
 
-Aktuell version: **1.4.0**.
+Aktuell version för **Sida till PDF**: **1.4.0**. Det fristående tillägget
+**Scenkoll** ligger i [`scenkoll/`](scenkoll/README.md) (version 1.1.0)
+med eget `manifest.json`, egna ikoner och egna tester.
 
 Se **[FORBATTRINGAR.md](FORBATTRINGAR.md)** för 25 förslag på förbättringar inom
 funktion, design, tema, typografi och kod – nio av dem är genomförda i 1.4.0.
@@ -205,3 +222,40 @@ funktion, design, tema, typografi och kod – nio av dem är genomförda i 1.4.0
 - Mörk utskrift vänder färgerna med ett CSS-filter. På sidor som redan är mörka kan resultatet bli ljust i stället.
 - Någon “fast sparmapp” utan dialog finns inte: Brave har File System Access-API:et bakom en flagga, så tillägget använder webbläsarens egen spar-dialog (som minns mappen) i stället.
 - Tillägget är inte signerat – det installeras som opackat och kräver utvecklarläge.
+
+<!-- STOD:START -->
+## ♥ Stöd projektet
+
+Tilläggen i **Brave-plugin** är gratis, reklamfria och öppen källkod under
+[Apache-2.0-licensen](https://github.com/Tokke2/Brave-plugin/blob/main/LICENSE).
+Du behöver inte donera, skapa ett konto eller teckna en prenumeration.
+Donationer är frivilliga och låser inte upp några extra funktioner.
+
+| Tjänst | Länk |
+| --- | --- |
+| PayPal | [Donera via PayPal](https://paypal.me/Rickard3dPrint) |
+| Ko-fi | [Bjud på en kaffe via Ko-fi](https://ko-fi.com/tokke2) |
+
+Du hittar samma länkar i tillägget: **Inställningar → Stöd projektet**, eller via
+**♥ Stöd** längst ner i panelen. Tillägget öppnar bara länken – betalningen sker
+hos PayPal eller Ko-fi. Kontrollera mottagare och belopp innan du bekräftar.
+
+Vill du hellre hjälpa till utan att donera? Dela projektet, ge
+[Brave-plugin en stjärna på GitHub](https://github.com/Tokke2/Brave-plugin),
+rapportera fel eller bidra med kod, tester och dokumentation.
+[Se hela stödsidan →](https://github.com/Tokke2/Brave-plugin/blob/main/STOD.md)
+<!-- STOD:END -->
+
+## Skärm, skärpa och resursanvändning
+
+Gränssnittet har större hjälptypografi, skarpare högupplösta appikoner och
+anpassning för smala skärmar och hög zoom. Artikelläsaren anpassar bilder och
+bredare tabeller på skärm; artikelläget väntar på bilder och typsnitt innan PDF
+skapas, med en tidsgräns. PDF-utskrift använder webbläsarens vanliga utskrift:
+text kan förbli vektorbaserad, men upplösningen på bilder begränsas av källan.
+Det finns ingen generell DPI-inställning som kan göra lågupplöst material skarpt.
+
+Scenkoll skapar inte längre en bildruta vid varje uppslag och stoppar sin
+undertextbevakning efter en kort period. Dessa ändringar minskar onödigt arbete,
+men energiförbrukning och hastighet har inte mätts i en riktig webbläsare.
+Se [25 nya idéer](IDEER-25.md) för förslag som ännu inte är implementerade.

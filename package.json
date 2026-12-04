@@ -1,11 +1,13 @@
 {
-  "name": "sida-till-pdf",
+  "name": "brave-plugin",
   "version": "1.4.0",
   "private": true,
   "type": "module",
-  "description": "Webbläsartillägg (Chrome/Brave): spara valda sidor som PDF.",
+  "description": "Webbläsartillägg (Chrome/Brave): Sida till PDF och Scenkoll.",
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "check": "node --check src/background.js && node --check src/content.js && node --check src/popup.js && node --check src/options.js && node --check src/reader.js && node --check src/theme-init.js && node --check src/lib/sites.js && node --check src/lib/filename.js && node --check src/lib/print.js && node --check src/lib/theme.js && node --check src/lib/i18n.js && node --check src/lib/settings.js"
+    "test": "node --test tests/*.test.js scenkoll/tests/*.test.js",
+    "test:scenkoll": "node --test scenkoll/tests/*.test.js",
+    "support:sync": "node scripts/sync-support.mjs",
+    "check": "node --check src/background.js && node --check src/content.js && node --check src/popup.js && node --check src/options.js && node --check src/reader.js && node --check src/theme-init.js && node --check src/lib/sites.js && node --check src/lib/filename.js && node --check src/lib/print.js && node --check src/lib/theme.js && node --check src/lib/i18n.js && node --check src/lib/settings.js && node --check src/lib/access.js && node --check src/lib/support.js && node --check scripts/sync-support.mjs && node --check scenkoll/src/background.js && node --check scenkoll/src/content.js && node --check scenkoll/src/popup.js && node --check scenkoll/src/options.js && node --check scenkoll/src/theme-init.js && node --check scenkoll/src/lib/sources.js && node --check scenkoll/src/lib/clues.js && node --check scenkoll/src/lib/movies.js && node --check scenkoll/src/lib/learning.js && node --check scenkoll/src/lib/i18n.js && node --check scenkoll/src/lib/settings.js && node --check scenkoll/src/lib/theme.js && node --check scenkoll/src/lib/support.js && node --check scripts/community-knowledge.mjs && node --check scenkoll/src/lib/community.js && node --check src/lib/sanitize.js"
   }
 }

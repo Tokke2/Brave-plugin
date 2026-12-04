@@ -1,0 +1,48 @@
+{
+  "manifest_version": 3,
+  "name": "Scenkoll – vilken film eller serie är klippet från?",
+  "short_name": "Scenkoll",
+  "version": "1.1.0",
+  "description": "Ta reda på vilken film eller TV-serie ett YouTube Shorts-, TikTok- eller Reels-klipp kommer från. Lär sig av dina svar. / Find out which movie or TV show a Shorts, TikTok or Reels clip comes from. Learns from your feedback.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Scenkoll",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "options_ui": {
+    "page": "src/options.html",
+    "open_in_tab": true
+  },
+  "permissions": [
+    "activeTab",
+    "clipboardWrite",
+    "contextMenus",
+    "scripting",
+    "storage"
+  ],
+  "host_permissions": [
+    "https://api.themoviedb.org/*",
+    "https://image.tmdb.org/*",
+    "https://*.wikipedia.org/*",
+    "https://raw.githubusercontent.com/Tokke2/Brave-plugin/*"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; img-src 'self' data: https://image.tmdb.org; connect-src 'self' https://api.themoviedb.org https://*.wikipedia.org https://raw.githubusercontent.com"
+  }
+}

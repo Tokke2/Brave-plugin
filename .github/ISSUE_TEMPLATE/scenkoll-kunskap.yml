@@ -1,0 +1,32 @@
+name: Scenkoll – föreslå en titel
+description: Föreslå en film eller serie för den gemensamma kunskapen.
+title: "Scenkoll: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ärendet är offentligt. Skicka inte personuppgifter, länkar till privata klipp eller API-nycklar.
+        En ansvarig måste granska och godkänna förslaget innan roboten lägger till det.
+  - type: input
+    id: title
+    attributes:
+      label: Titel
+      description: Ange enbart filmens eller seriens titel.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Typ
+      options:
+        - Film
+        - TV-serie
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Källa för granskning
+      description: Ange en offentlig källa så att en ansvarig kan kontrollera titeln. Informationen publiceras inte i kunskapsfilen, men ärendet är offentligt.
+    validations:
+      required: true

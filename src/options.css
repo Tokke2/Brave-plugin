@@ -378,3 +378,15 @@ body.options {
     font-size: var(--text-xl);
   }
 }
+
+/* Smal skärm, hög zoom och långa översättningar. */
+.page, .card, .field-text { min-width: 0; overflow-wrap: anywhere; }
+.card-actions { flex-wrap: wrap; gap: 8px; }
+@media (max-width: 420px) {
+  .page-header { flex-wrap: wrap; }
+  .add-form, .site-row { flex-wrap: wrap; }
+  .field:not(.field-column) { flex-wrap: wrap; }
+  .select-sm { min-width: 0; max-width: 100%; }
+  .card-actions .btn { max-width: 100%; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .save-flash { animation: none; } }

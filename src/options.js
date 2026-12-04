@@ -17,6 +17,7 @@ import { resolveLang, applyI18n, t } from './lib/i18n.js';
 import { buildFilename } from './lib/filename.js';
 import { releaseUnusedOrigin } from './lib/access.js';
 import { applyTheme, watchSystemTheme } from './lib/theme.js';
+import { bindSupportButtons } from './lib/support.js';
 
 const els = {
   banner: document.getElementById('banner'),
@@ -658,3 +659,6 @@ window.addEventListener('focus', () => {
 });
 
 void reload();
+
+// Delade donationslänkar (synkas med npm run support:sync).
+bindSupportButtons();

@@ -4,6 +4,8 @@
  * fliken stängs.
  */
 
+import { sanitizeArticle } from './lib/sanitize.js';
+
 const KEY = 'readerDoc';
 
 function setReady() {
@@ -13,21 +15,19 @@ function setReady() {
 }
 
 function waitForImages() {
-  const images = [...document.images];
-  return Promise.all(
-    images.map(
-      (image) =>
-        new Promise((resolve) => {
-          if (image.complete) {
-            resolve();
-            return;
-          }
-          image.addEventListener('load', resolve, { once: true });
-          image.addEventListener('error', resolve, { once: true });
-          setTimeout(resolve, 3000);
-        })
-    )
-  );
+  return Promise.all([...document.images].map((image) => new Promise((resolve) => {
+    if (image.complete) return resolve();
+    const finish = () => {
+      clearTimeout(timer);
+      image.removeEventListener('load', finish);
+      image.removeEventListener('error', finish);
+      resolve();
+    };
+    const timer = setTimeout(finish, 3000);
+    image.addEventListener('load', finish);
+    image.addEventListener('error', finish);
+    if (image.complete) finish();
+  })));
 }
 
 async function boot() {
@@ -49,7 +49,7 @@ async function boot() {
   document.getElementById('reader-title').textContent = title;
 
   const content = document.getElementById('reader-content');
-  content.innerHTML = article.html || '';
+  content.replaceChildren(sanitizeArticle(article.html));
 
   try {
     const host = new URL(article.url).hostname.replace(/^www\./, '');
@@ -63,7 +63,7 @@ async function boot() {
   date.dateTime = now.toISOString().slice(0, 10);
   date.textContent = now.toISOString().slice(0, 10);
 
-  await waitForImages();
+  await Promise.all([waitForImages(), document.fonts?.ready?.catch(() => {})]);
   setReady();
 }
 

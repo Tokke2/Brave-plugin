@@ -42,6 +42,13 @@ export const STRINGS = {
     'popup.readerFallback': 'Artikelläget hittade ingen artikel – hela sidan sparades.',
 
     'options.title': 'Inställningar',
+    'support.title': 'Stöd projektet',
+    'support.desc': 'Tilläggen är gratis, reklamfria och öppen källkod. Donationer är frivilliga och låser inte upp några extra funktioner.',
+    'support.paypal': 'Donera via PayPal',
+    'support.kofi': 'Bjud på en kaffe via Ko-fi',
+    'support.more': 'Läs mer om stöd',
+    'support.link': '♥ Stöd',
+    'support.note': 'Tillägget öppnar bara länken – betalningen sker hos PayPal eller Ko-fi.',
     'options.subtitle': 'Välj vilka webbplatser som får sparas som PDF.',
     'options.sites.title': 'Valda webbplatser',
     'options.sites.desc':
@@ -155,7 +162,6 @@ export const STRINGS = {
 
     'content.button': 'Spara som PDF',
     'content.buttonShort': 'PDF',
-    'content.altHint': 'Alt+click: save without dialog',
     'content.altHint': 'Alt+klick: spara utan dialog',
     'toast.saving': 'Skapar PDF …',
     'toast.saved': 'PDF sparad: {file}'
@@ -199,6 +205,13 @@ export const STRINGS = {
     'popup.readerFallback': 'The article mode found no article – the whole page was saved.',
 
     'options.title': 'Settings',
+    'support.title': 'Support the project',
+    'support.desc': 'The extensions are free, ad-free and open source. Donations are optional and unlock no extra features.',
+    'support.paypal': 'Donate via PayPal',
+    'support.kofi': 'Buy a coffee on Ko-fi',
+    'support.more': 'Read more about support',
+    'support.link': '♥ Support',
+    'support.note': 'The extension only opens the link – payment happens at PayPal or Ko-fi.',
     'options.subtitle': 'Choose which websites may be saved as PDF.',
     'options.sites.title': 'Selected websites',
     'options.sites.desc':

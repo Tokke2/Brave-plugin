@@ -165,14 +165,22 @@ async function waitForPageReady(target, waitMs) {
     } catch (error) { /* ignoreras */ }
     const pending = Array.from(document.images || []).filter((img) => !img.complete).slice(0, 60);
     await Promise.all(pending.map((img) => new Promise((resolve) => {
-      img.addEventListener('load', resolve, { once: true });
-      img.addEventListener('error', resolve, { once: true });
-      setTimeout(resolve, 5000);
+      const done = () => {
+        clearTimeout(timer);
+        img.removeEventListener('load', done);
+        img.removeEventListener('error', done);
+        resolve();
+      };
+      const timer = setTimeout(done, 5000);
+      img.addEventListener('load', done);
+      img.addEventListener('error', done);
+      if (img.complete) done();
     })));
     await sleep(${delay});
     return true;
   })()`;
 
+  let timeout;
   try {
     await Promise.race([
       chrome.debugger.sendCommand(target, 'Runtime.evaluate', {
@@ -180,10 +188,12 @@ async function waitForPageReady(target, waitMs) {
         awaitPromise: true,
         returnByValue: true
       }),
-      new Promise((resolve) => setTimeout(resolve, 8000))
+      new Promise((resolve) => { timeout = setTimeout(resolve, 8000); })
     ]);
   } catch {
     /* sidan kan sakna Runtime – då hoppar vi bara över väntan */
+  } finally {
+    clearTimeout(timeout);
   }
 }
 
@@ -413,11 +423,15 @@ async function waitForReader(tabId, timeout = 6000) {
     if (tab.status === 'complete') break;
     await new Promise((resolve) => setTimeout(resolve, 120));
   }
-  const ready = await Promise.race([
-    signal,
-    new Promise((resolve) => setTimeout(() => resolve(true), 2000))
-  ]);
-  return ready;
+  // Signalen kan ha skickats innan lyssnaren hann registreras.
+  try {
+    const [result] = await chrome.scripting.executeScript({
+      target: { tabId },
+      func: () => document.documentElement.dataset.ready === '1'
+    });
+    if (result?.result) readerWaiters.get(tabId)?.();
+  } catch { /* timeout ger säker fallback till hel sida */ }
+  return signal;
 }
 
 /**

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="sv">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme-init.js"></script>
+    <title>Scenkoll</title>
+    <link rel="stylesheet" href="ui.css" />
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body class="popup">
+    <header class="popup-header">
+      <img class="app-icon" src="../icons/icon128.png" width="34" height="34" alt="" />
+      <div class="titles">
+        <h1 data-i18n="appName">Scenkoll</h1>
+        <p class="muted" data-i18n="popup.subtitle">Shorts, TikTok och Reels</p>
+      </div>
+      <button
+        id="open-options"
+        class="icon-btn"
+        type="button"
+        data-i18n-title="settings"
+        data-i18n-aria-label="settings"
+        title="Inställningar"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.7" />
+          <path
+            d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.6 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6h.09A1.65 1.65 0 0 0 10 3.09V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </button>
+    </header>
+
+    <section class="site-card" aria-live="polite">
+      <div class="site-row">
+        <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+        <div class="site-text">
+          <strong id="site-name" class="site-name">…</strong>
+          <span id="status-pill" class="pill">…</span>
+        </div>
+      </div>
+      <p id="clip-title" class="clip-title" hidden></p>
+      <p id="hint" class="hint"></p>
+      <button id="open-clip" class="link" type="button" data-i18n="popup.openClip" hidden>Öppna klippet</button>
+    </section>
+
+    <div id="banner" class="banner" role="status" aria-live="polite" hidden></div>
+
+    <button id="primary" class="btn btn-primary btn-block" type="button">
+      <span id="primary-label" data-i18n="popup.find">Hitta filmen</span>
+    </button>
+
+    <div id="results" hidden>
+      <section id="best-card" class="movie-card" aria-live="polite" hidden></section>
+
+      <div id="others-wrap" hidden>
+        <p class="section-label" data-i18n="popup.others">Andra gissningar</p>
+        <div id="others"></div>
+      </div>
+
+      <div id="empty" class="empty-card" hidden>
+        <strong data-i18n="popup.noResults">Inga tydliga titlar hittades</strong>
+        <p class="muted" data-i18n="popup.noResultsHint">
+          Klippet har kanske inga ledtrådar i texten. Prova en replik nedan eller sök med en bildruta.
+        </p>
+      </div>
+
+      <p class="section-label" data-i18n="popup.searchLinks">Sök vidare</p>
+      <div id="links" class="links-row"></div>
+      <p id="summary" class="summary-line muted"></p>
+      <p id="learning-line" class="summary-line muted" hidden></p>
+    </div>
+
+    <section class="manual-card">
+      <label for="manual-text" data-i18n="popup.manual">Klipp in text eller länk</label>
+      <textarea
+        id="manual-text"
+        class="input"
+        rows="3"
+        spellcheck="false"
+        data-i18n-placeholder="popup.manualPlaceholder"
+        placeholder="T.ex. en replik, filmens namn eller länken till klippet …"
+      ></textarea>
+      <button id="manual-button" class="btn btn-secondary btn-block btn-sm" type="button" data-i18n="popup.manualButton">Sök på texten</button>
+    </section>
+
+    <section class="frame-card">
+      <h2 data-i18n="popup.frame">Sök med en bildruta</h2>
+      <p id="frame-hint" class="frame-hint" data-i18n="popup.frameHint">
+        Fånga en bild ur klippet, kopiera den och klistra in den i Google Lens (Ctrl+V).
+      </p>
+      <img id="frame-thumb" class="frame-thumb" alt="" hidden />
+      <div class="frame-actions">
+        <button id="frame-copy" class="btn btn-secondary btn-sm" type="button" data-i18n="popup.frameCopy">Kopiera bildruta</button>
+        <button id="frame-lens" class="btn btn-secondary btn-sm" type="button" data-i18n="popup.frameLens">Öppna Google Lens</button>
+      </div>
+    </section>
+
+    <footer class="popup-footer">
+      <span id="history" class="muted"></span>
+      <a
+        id="support-link"
+        class="link"
+        href="https://github.com/Tokke2/Brave-plugin/blob/main/STOD.md"
+        target="_blank"
+        rel="noopener"
+        data-i18n="support.link"
+      >♥ Stöd</a>
+      <button id="settings-link" class="link" type="button" data-i18n="settings">Inställningar</button>
+    </footer>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
